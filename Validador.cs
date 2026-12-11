@@ -30,6 +30,9 @@ public static class Validador
         if (string.IsNullOrWhiteSpace(resultado))
             return "resposta vazia";
 
+        if (original.Trim().Length >= 40 && string.Equals(original.Trim(), resultado.Trim(), StringComparison.Ordinal))
+            return "resultado idêntico ao original (nada foi traduzido)";
+
         var razao = (double)resultado.Trim().Length / Math.Max(1, original.Trim().Length);
         if (razao < razaoMinima)
             return $"resultado com apenas {razao:P0} do tamanho original";

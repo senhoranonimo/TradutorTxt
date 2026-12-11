@@ -6,18 +6,31 @@ Console.OutputEncoding = Encoding.UTF8;
 
 // ---------- Configuração ----------
 // Uso: TradutorTxt [--entrada pasta] [--saida pasta] [--idioma "português do Brasil"]
-//                  [--modo otimizado|fiel] [--modelo nome] [--sobrescrever]
+//                  [--modo otimizado|fiel] [--modelo nome] [--sobrescrever] [--sem-menu]
+// Sem --sem-menu, as opções abaixo aparecem num menu no console antes de executar.
 string? Arg(string nome)
 {
     var i = Array.IndexOf(args, nome);
     return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
 }
 
-var pastaEntrada = Path.GetFullPath(Arg("--entrada") ?? "entrada");
-var pastaSaida = Path.GetFullPath(Arg("--saida") ?? "saida");
-var idioma = Arg("--idioma") ?? "português do Brasil";
-var sobrescrever = args.Contains("--sobrescrever");
-var otimizar = !string.Equals(Arg("--modo"), "fiel", StringComparison.OrdinalIgnoreCase);
+var config = new Configuracao
+{
+    PastaEntrada = Path.GetFullPath(Arg("--entrada") ?? "entrada"),
+    PastaSaida = Path.GetFullPath(Arg("--saida") ?? "saida"),
+    Idioma = Arg("--idioma") ?? "português do Brasil",
+    Sobrescrever = args.Contains("--sobrescrever"),
+    Otimizar = !string.Equals(Arg("--modo"), "fiel", StringComparison.OrdinalIgnoreCase),
+};
+
+if (!args.Contains("--sem-menu") && !Menu.Executar(config))
+    return 1;
+
+var pastaEntrada = config.PastaEntrada;
+var pastaSaida = config.PastaSaida;
+var idioma = config.Idioma;
+var sobrescrever = config.Sobrescrever;
+var otimizar = config.Otimizar;
 
 Directory.CreateDirectory(pastaEntrada);
 Directory.CreateDirectory(pastaSaida);
